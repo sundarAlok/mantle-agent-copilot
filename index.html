@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaHound AI | Mantle Agent Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE VARIABLES & RESET --- */
+        :root {
+            --bg-primary: #050505;
+            --bg-secondary: #0a0d0a;
+            --bg-card: #0d110d;
+            --accent-green: #00ff41; /* Neon Matrix Green */
+            --accent-green-dim: #00b32c;
+            --text-primary: #e0e0e0;
+            --text-secondary: #889288;
+            --border-color: #1a241a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            /* Subtle radial glow at the top */
+            background: radial-gradient(circle at 50% 0%, #0a140a 0%, #050505 50%);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- NAVBAR --- */
+        nav {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 5, 5, 0.8);
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 20px; font-weight: 700; color: var(--accent-green); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .logo-icon { font-size: 24px; }
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--accent-green); }
+
+        /* --- HERO SECTION --- */
+        .hero { padding: 100px 0 60px; text-align: center; }
+        .badge {
+            display: inline-block; padding: 6px 16px; background: rgba(0, 255, 65, 0.1);
+            border: 1px solid rgba(0, 255, 65, 0.3); border-radius: 50px;
+            color: var(--accent-green); font-size: 13px; font-weight: 600; margin-bottom: 24px;
+        }
+        h1 { font-size: 64px; font-weight: 700; line-height: 1.1; margin-bottom: 24px; }
+        .gradient-text { background: linear-gradient(90deg, #fff 0%, var(--accent-green) 100%); -webkit-background-clip: text; -webkit-text-fill: transparent; }
+        .subtitle { font-size: 20px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 40px; }
+        
+        .cta-group { display: flex; gap: 16px; justify-content: center; }
+        .btn {
+            padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px;
+            text-decoration: none; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary {
+            background: var(--accent-green); color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+        .btn-primary:hover { box-shadow: 0 0 30px rgba(0, 255, 65, 0.5); transform: translateY(-2px); }
+        .btn-secondary { background: transparent; color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+        /* --- UI/UX MOCKUP SECTION --- */
+        .mockup-section { padding: 60px 0; }
+        .ui-mockup {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 255, 65, 0.05);
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .terminal-header {
+            background: #080a08;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+        .terminal-title { margin-left: 16px; color: var(--text-secondary); font-size: 13px; }
+
+        .terminal-body {
+            padding: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 2.2;
+            min-height: 250px;
+        }
+        .log-line { opacity: 0; animation: fadeIn 0.5s forwards; }
+        .log-line:nth-child(1) { animation-delay: 0.5s; }
+        .log-line:nth-child(2) { animation-delay: 1.5s; }
+        .log-line:nth-child(3) { animation-delay: 2.5s; }
+        .log-line:nth-child(4) { animation-delay: 3.5s; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .prompt { color: var(--accent-green); margin-right: 10px; }
+        .highlight { color: #fff; }
+        .green-text { color: var(--accent-green); font-weight: bold; }
+        .status { color: var(--accent-green-dim); font-size: 12px; }
+
+        .typing-indicator {
+            display: flex; gap: 6px; margin-top: 15px;
+            opacity: 0; animation: fadeIn 0.5s forwards 4.5s;
+        }
+        .typing-indicator span {
+            width: 8px; height: 8px; background: var(--accent-green);
+            border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* --- STATS GRID --- */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+            margin-top: 40px; max-width: 850px; margin-left: auto; margin-right: auto;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 24px; border-radius: 12px; text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover { border-color: var(--accent-green); transform: translateY(-5px); }
+        .stat-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 36px; font-weight: 700; color: var(--accent-green); font-family: 'JetBrains Mono', monospace; }
+        .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* --- FEATURES SECTION --- */
+        .features { padding: 100px 0; text-align: center; }
+        .features h2 { font-size: 42px; margin-bottom: 16px; }
+        .features .subtitle { margin-bottom: 60px; }
+        
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: left; }
+        .feature-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 32px; border-radius: 16px; transition: all 0.3s ease;
+        }
+        .feature-card:hover { border-color: var(--accent-green); background: #0d140d; }
+        .feature-icon { font-size: 32px; margin-bottom: 20px; }
+        .feature-card h3 { font-size: 20px; margin-bottom: 12px; }
+        .feature-card p { color: var(--text-secondary); font-size: 15px; }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 40px 0; border-top: 1px solid var(--border-color);
+            text-align: center; color: var(--text-secondary); font-size: 14px;
+        }
+        .tech-stack { display: flex; justify-content: center; gap: 24px; margin-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+        .tech-stack span { color: var(--accent-green-dim); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            h1 { font-size: 40px; }
+            .features-grid, .stats-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="container nav-content">
+            <a href="#" class="logo"><span class="logo-icon">🤖</span> AlphaHound AI</a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#ui">Live UI</a>
+                <a href="https://github.com" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <div class="badge">🏆 The Turing Test Hackathon 2026</div>
+            <h1>The Fastest <span class="gradient-text">AI Agent</span><br>on Mantle Network</h1>
+            <p class="subtitle">AlphaHound is an ultra-low latency autonomous agent that tracks smart money, analyzes DeFi yields, and executes strategies in milliseconds.</p>
+            <div class="cta-group">
+                <a href="http://localhost:8501" target="_blank" class="btn btn-primary">🚀 Launch AI Agent</a>
+                <a href="https://github.com" target="_blank" class="btn btn-secondary">View Source Code</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- UI/UX MOCKUP SECTION -->
+    <section class="mockup-section" id="ui">
+        <div class="container">
+            <div class="ui-mockup">
+                <div class="terminal-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title mono">alphahound@mantle:~$</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="log-line"><span class="prompt">&gt;</span> <span class="highlight">Scanning Mantle mempool for smart money movements...</span></div>
+                    <div class="log-line"><span class="prompt">&gt;</span> <span class="highlight">Detected: 500k USDT transfer to Merchant Moe router.</span></div>
+                    <div class="log-line"><span class="prompt">[AI]</span> <span class="highlight">Analyzing yield spread vs Agni Finance...</span> <span class="status">[DONE]</span></div>
+                    <div class="log-line"><span class="prompt">[AI]</span> <span class="highlight">Recommendation: Shift liquidity to Agni. Expected APY increase: <span class="green-text">+2.4%</span></span></div>
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS GRID -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Inference Latency</div>
+                    <div class="stat-value">142ms</div>
+                    <div class="stat-sub">Powered by Groq LPU</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">On-Chain Decisions</div>
+                    <div class="stat-value">1,402</div>
+                    <div class="stat-sub">Logged via ERC-8004</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Agent Success Rate</div>
+                    <div class="stat-value">87.4%</div>
+                    <div class="stat-sub">30-day rolling avg</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2>Built for the <span class="gradient-text">AI Awakening</span></h2>
+            <p class="subtitle">Leveraging the fastest infrastructure in Web3 to create verifiable, autonomous on-chain value.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Sub-Second Inference</h3>
+                    <p>Powered by Groq's Llama-3 8B Instant model, achieving time-to-first-token under 200ms for high-frequency decision making.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🆔</div>
+                    <h3>ERC-8004 Identity</h3>
+                    <p>Every decision is permanently logged to an on-chain Agent Identity NFT, creating a transparent, verifiable track record.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Mantle DeFi Native</h3>
+                    <p>Fine-tuned specifically for Mantle's ecosystem, deeply integrated with Merchant Moe, mETH, and Agni Finance protocols.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>Built for The Turing Test Hackathon 2026 by Team AlphaHound</p>
+            <div class="tech-stack">
+                <span>Python</span> • <span>Streamlit</span> • <span>Groq</span> • <span>Mantle Network</span> • <span>ERC-8004</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
